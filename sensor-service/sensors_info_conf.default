@@ -1,0 +1,18 @@
+/*
+    Now only support accel and gyro conf. accel and gryo sample_rate range:
+    HDK:[0-480] HZ 30 60 120 240 480
+    RB5 GEN2: [0-8000] HZ
+*/
+{
+  "version": "1.0",
+  "sensors": [
+    {
+      "sensor_type": "accel",
+      "sample_rate": 240
+    },
+    {
+      "sensor_type": "gyro",
+      "sample_rate": 240
+    }
+  ]
+}

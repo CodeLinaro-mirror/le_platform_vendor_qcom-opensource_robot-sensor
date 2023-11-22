@@ -1,0 +1,14 @@
+# Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+[Unit]
+Description=sensor service
+SourcePath=/etc/sensor-service.sh
+After=sensors-see-daemon.service
+
+[Service]
+User=sensors
+Group=sensors
+Type=forking
+Restart=always
+ExecStart=/etc/sensor-service.sh start
+ExecStop=/etc/sensor-service.sh stop
