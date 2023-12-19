@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ */
+#include <rclcpp/rclcpp.hpp>
+#include <memory>
+#include "imu_node_component.h"
+
+using namespace qti::ros;
+
+int main(int argc, char *argv[])
+{
+  rclcpp::init(argc, argv);
+
+  rclcpp::NodeOptions options;
+  rclcpp::executors::SingleThreadedExecutor exec;
+
+  auto node = std::make_shared<qti::ros::ImuNode>(options);
+  exec.add_node(node);
+  while (rclcpp::ok() && node->is_working) {
+    exec.spin_once();
+  }
+  rclcpp::shutdown();
+  return 0;
+}
