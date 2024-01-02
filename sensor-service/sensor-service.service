@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 [Unit]
 Description=sensor service
-SourcePath=/etc/sensor-service.sh
-After=sensors-see-daemon.service
+SourcePath=/sbin/start-stop-daemon
 
 [Service]
-User=sensors
-Group=sensors
 Type=forking
 Restart=always
-ExecStart=/etc/sensor-service.sh start
-ExecStop=/etc/sensor-service.sh stop
+RestartSec=10
+StartLimitIntervalSec=0
+ExecStart=start-stop-daemon -S -b -x /sbin/sensor_service
+ExecStop=start-stop-daemon -K -n /sbin/sensor_service

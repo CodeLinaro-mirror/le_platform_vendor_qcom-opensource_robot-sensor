@@ -61,7 +61,10 @@ void ImuNode::connect_success() {
   RCLCPP_INFO(this->get_logger(), "imu client connect success");
   running_ = true;
 
-  publisher_ = this->create_publisher<qti::ros::QtiImu>("imu", 30);
+  rclcpp::PublisherOptions pub_options;
+  pub_options.use_intra_process_comm = rclcpp::IntraProcessSetting::Enable;
+
+  publisher_ = this->create_publisher<qti::ros::QtiImu>("imu", 30, pub_options);
   thread_publish_msg_ =
       std::make_shared<std::thread>(std::mem_fn(&ImuNode::publish_msg), this);
 }

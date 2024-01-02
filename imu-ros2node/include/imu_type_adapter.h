@@ -77,4 +77,6 @@ struct rclcpp::TypeAdapter<qti::ros::QtiImu, sensor_msgs::msg::Imu>
   }
 };
 
+RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(qti::ros::QtiImu,
+                                             sensor_msgs::msg::Imu);
 #endif

@@ -8,9 +8,6 @@
 #include <rclcpp/rclcpp.hpp>
 #include <string>
 
-RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(qti::ros::QtiImu,
-                                             sensor_msgs::msg::Imu);
-
 class IMUListener : public rclcpp::Node {
 public:
   explicit IMUListener() : Node("imu_test") {
@@ -31,8 +28,9 @@ public:
     };
     RCLCPP_INFO(this->get_logger(), "Subscribing to topic: imu");
     rclcpp::SubscriptionOptions sub_options;
+    sub_options.use_intra_process_comm = rclcpp::IntraProcessSetting::Enable;
 
-    sub_ = create_subscription<qti::ros::QtiImu>("imu", 40, callback);
+    sub_ = create_subscription<qti::ros::QtiImu>("imu", 40, callback, sub_options);
   }
 
 private:
@@ -43,8 +41,11 @@ int main(int argc, char *argv[]) {
 
   rclcpp::init(argc, argv);
 
-  auto node = std::make_shared<IMUListener>();
-  rclcpp::spin(node);
+  rclcpp::executors::SingleThreadedExecutor exec;
+
+  auto test_node = std::make_shared<IMUListener>();
+  exec.add_node(test_node);
+  exec.spin();
 
   rclcpp::shutdown();
   return 0;
