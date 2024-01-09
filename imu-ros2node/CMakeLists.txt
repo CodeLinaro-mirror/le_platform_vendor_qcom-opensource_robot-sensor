@@ -31,10 +31,11 @@ add_library(imu_component SHARED
   src/imu_node_component.cpp
   src/imu_type_adapter.cpp)
 
-target_compile_definitions(imu_component
-  PRIVATE "COMPOSITION_BUILDING_DLL")
+add_library(imu_test_component SHARED
+  src/imu_node_test.cpp)
 
 rclcpp_components_register_nodes(imu_component "qti::ros::ImuNode")
+rclcpp_components_register_nodes(imu_test_component "qti::ros::IMUListener")
 
 ament_target_dependencies(imu-ros2node
   rclcpp
@@ -46,6 +47,16 @@ target_link_libraries(imu-ros2node
 
 target_link_libraries(imu-ros2test
   imu_component
+)
+
+target_link_libraries(imu_test_component
+  imu_component
+)
+
+ament_target_dependencies(imu_test_component
+  rclcpp
+  rclcpp_components
+  sensor_msgs
 )
 
 target_link_libraries(imu_component
@@ -60,6 +71,7 @@ ament_target_dependencies(imu_component
 
 install(TARGETS
   imu_component
+  imu_test_component
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin

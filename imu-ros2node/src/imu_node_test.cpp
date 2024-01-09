@@ -8,19 +8,23 @@
 #include <rclcpp/rclcpp.hpp>
 #include <string>
 
-class IMUListener : public rclcpp::Node {
+namespace qti
+{
+namespace ros
+{
+class IMUListener : public rclcpp::Node
+{
 public:
-  explicit IMUListener() : Node("imu_test") {
-    auto callback = [this](const qti::ros::QtiImu &container) {
+  explicit IMUListener(const rclcpp::NodeOptions& options) : Node("imu_test", options)
+  {
+    auto callback = [this](const qti::ros::QtiImu& container) {
       RCLCPP_INFO(this->get_logger(), "receive imu data time: %ld",
                   container.sensor_ptr[0].timestamp);
       RCLCPP_INFO(this->get_logger(), "imu accel data x: %f, y: %f, z:%f",
-                  container.sensor_ptr[0].acceleration.x,
-                  container.sensor_ptr[0].acceleration.y,
+                  container.sensor_ptr[0].acceleration.x, container.sensor_ptr[0].acceleration.y,
                   container.sensor_ptr[0].acceleration.z);
       RCLCPP_INFO(this->get_logger(), "imu gyro data x: %f, y: %f, z:%f",
-                  container.sensor_ptr[1].gyro.x,
-                  container.sensor_ptr[1].gyro.y,
+                  container.sensor_ptr[1].gyro.x, container.sensor_ptr[1].gyro.y,
                   container.sensor_ptr[1].gyro.z);
       long time_nanosec = (get_clock()->now()).nanoseconds();
       RCLCPP_INFO(this->get_logger(), "receive imu data latency: %ld ns",
@@ -36,17 +40,24 @@ public:
 private:
   rclcpp::Subscription<qti::ros::QtiImu>::SharedPtr sub_;
 };
+}  // namespace ros
+}  // namespace qti
 
-int main(int argc, char *argv[]) {
-
+int main(int argc, char* argv[])
+{
   rclcpp::init(argc, argv);
 
   rclcpp::executors::SingleThreadedExecutor exec;
+  rclcpp::NodeOptions options;
 
-  auto test_node = std::make_shared<IMUListener>();
+  auto test_node = std::make_shared<qti::ros::IMUListener>(options);
   exec.add_node(test_node);
   exec.spin();
 
   rclcpp::shutdown();
   return 0;
 }
+
+#include "rclcpp_components/register_node_macro.hpp"
+
+RCLCPP_COMPONENTS_REGISTER_NODE(qti::ros::IMUListener)

@@ -12,16 +12,12 @@
 #include <sensor_msgs/msg/imu.hpp>
 #include <thread>
 
-#define RETRY_MAX 30
-#define RETRY_INTERVAL 2 // 2s
-
-#define PACK_NUM_MAX 1000
-
-namespace qti {
-namespace ros {
-
-ImuNode::ImuNode(const rclcpp::NodeOptions &options)
-    : Node("imu_node", options) {
+namespace qti
+{
+namespace ros
+{
+ImuNode::ImuNode(const rclcpp::NodeOptions& options) : Node("imu_node", options)
+{
   retry_ = 0;
   running_ = false;
   is_working = true;
@@ -34,7 +30,8 @@ ImuNode::ImuNode(const rclcpp::NodeOptions &options)
   }
 }
 
-ImuNode::~ImuNode() {
+ImuNode::~ImuNode()
+{
   RCLCPP_INFO(this->get_logger(), "stopping...");
   running_ = false;
   is_working = false;
@@ -44,12 +41,12 @@ ImuNode::~ImuNode() {
   sensor_client_.DisconnectServer();
 }
 
-bool ImuNode::init() {
+bool ImuNode::init()
+{
   if (!sensor_client_.CreateConnection()) {
     RCLCPP_ERROR(this->get_logger(), "imu client connect failed.");
-    timer_ =
-        this->create_wall_timer(std::chrono::seconds(RETRY_INTERVAL),
-                                std::bind(&ImuNode::retry_connection, this));
+    timer_ = this->create_wall_timer(std::chrono::seconds(RETRY_INTERVAL),
+                                     std::bind(&ImuNode::retry_connection, this));
     return false;
   }
 
@@ -57,19 +54,20 @@ bool ImuNode::init() {
   return true;
 }
 
-void ImuNode::connect_success() {
+void ImuNode::connect_success()
+{
   RCLCPP_INFO(this->get_logger(), "imu client connect success");
   running_ = true;
 
   rclcpp::PublisherOptions pub_options;
   pub_options.use_intra_process_comm = rclcpp::IntraProcessSetting::Enable;
 
-  publisher_ = this->create_publisher<qti::ros::QtiImu>("imu", 30, pub_options);
-  thread_publish_msg_ =
-      std::make_shared<std::thread>(std::mem_fn(&ImuNode::publish_msg), this);
+  publisher_ = this->create_publisher<TOPIC_TYPE>(TOPIC_NAME, 30, pub_options);
+  thread_publish_msg_ = std::make_shared<std::thread>(std::mem_fn(&ImuNode::publish_msg), this);
 }
 
-void ImuNode::retry_connection() {
+void ImuNode::retry_connection()
+{
   RCLCPP_INFO(this->get_logger(), "retry to connect");
   bool success = sensor_client_.CreateConnection();
   if (success && !running_) {
@@ -78,8 +76,8 @@ void ImuNode::retry_connection() {
     return;
   } else {
     RCLCPP_ERROR(this->get_logger(), "reconnect service failed");
-    RCLCPP_ERROR(this->get_logger(), "retry %d/%d after %d seconds...",
-                 ++retry_, RETRY_MAX, RETRY_INTERVAL);
+    RCLCPP_ERROR(this->get_logger(), "retry %d/%d after %d seconds...", ++retry_, RETRY_MAX,
+                 RETRY_INTERVAL);
   }
   if (retry_ >= RETRY_MAX) {
     RCLCPP_ERROR(this->get_logger(), "reconnect service failed");
@@ -88,11 +86,12 @@ void ImuNode::retry_connection() {
   }
 }
 
-void ImuNode::publish_msg() {
+void ImuNode::publish_msg()
+{
   int32_t pack_num = 0;
   int i = 0;
-  sensors_event_t *accel_ptr;
-  sensors_event_t *gyro_ptr;
+  sensors_event_t* accel_ptr;
+  sensors_event_t* gyro_ptr;
   qti::ros::QtiImu container;
   long time_nanosec;
   long long latency_sum = 0;
@@ -120,14 +119,13 @@ void ImuNode::publish_msg() {
       gyro_ptr += 1;
     }
     if (debug_) {
-      RCLCPP_INFO(this->get_logger(), "latency: %lld ns",
-                  latency_sum / pack_num);
+      RCLCPP_INFO(this->get_logger(), "latency: %lld ns", latency_sum / pack_num);
       latency_sum = 0;
     }
   }
 }
-} // namespace ros
-} // namespace qti
+}  // namespace ros
+}  // namespace qti
 
 #include "rclcpp_components/register_node_macro.hpp"
 
