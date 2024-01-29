@@ -2,10 +2,12 @@
  * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
-#include "imu_type_adapter.h"
-#include "sensor_client.h"
+#include "qrb_ros_imu/imu_type_adapter.hpp"
+
 #include <memory>
 #include <sensor_msgs/msg/imu.hpp>
+
+#include "sensor_client.h"
 
 namespace qti
 {

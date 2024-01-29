@@ -2,9 +2,10 @@
  * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
-#include <rclcpp/rclcpp.hpp>
 #include <memory>
-#include "imu_node_component.h"
+#include <rclcpp/rclcpp.hpp>
+
+#include "qrb_ros_imu/imu_node_component.hpp"
 
 using namespace qti::ros;
 

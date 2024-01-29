@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.8.2)
 
-project(imu-ros2node
+project(qrb_ros_imu
         LANGUAGES C CXX)
 
 # Default to C99
@@ -24,15 +24,15 @@ find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(rclcpp_components REQUIRED)
 
-add_executable(imu-ros2node src/imu_node_run.cpp)
-add_executable(imu-ros2test src/imu_node_test.cpp)
+add_executable(imu-ros2node src/imu_node.cpp)
+add_executable(imu-ros2test src/imu_test.cpp)
 
 add_library(imu_component SHARED
   src/imu_node_component.cpp
   src/imu_type_adapter.cpp)
 
 add_library(imu_test_component SHARED
-  src/imu_node_test.cpp)
+  src/imu_test.cpp)
 
 rclcpp_components_register_nodes(imu_component "qti::ros::ImuNode")
 rclcpp_components_register_nodes(imu_test_component "qti::ros::IMUListener")

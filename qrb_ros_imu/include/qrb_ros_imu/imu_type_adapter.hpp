@@ -5,10 +5,11 @@
 #ifndef _IMU_TYPE_ADAPTER
 #define _IMU_TYPE_ADAPTER
 
-#include "sensor_client.h"
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
+
+#include "sensor_client.h"
 
 namespace qti
 {

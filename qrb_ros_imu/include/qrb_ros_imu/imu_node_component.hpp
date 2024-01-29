@@ -5,11 +5,12 @@
 #ifndef _IMU_NODE_COMPONENT_H
 #define _IMU_NODE_COMPONENT_H
 
-#include "rclcpp/rclcpp.hpp"
-#include "sensor_client.h"
-#include <imu_type_adapter.h>
+#include <qrb_ros_imu/imu_type_adapter.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include <thread>
+
+#include "rclcpp/rclcpp.hpp"
+#include "sensor_client.h"
 
 #define TOPIC_NAME "imu"
 #define TOPIC_TYPE qti::ros::QtiImu
