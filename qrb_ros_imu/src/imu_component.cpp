@@ -2,7 +2,7 @@
  * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
-#include "qrb_ros_imu/imu_node_component.hpp"
+#include "qrb_ros_imu/imu_component.hpp"
 
 #include <chrono>
 #include <functional>
@@ -14,11 +14,11 @@
 #include "qrb_ros_imu/imu_type_adapter.hpp"
 #include "sensor_client.h"
 
-namespace qti
+namespace qrb
 {
 namespace ros
 {
-ImuNode::ImuNode(const rclcpp::NodeOptions& options) : Node("imu_node", options)
+ImuComponent::ImuComponent(const rclcpp::NodeOptions& options) : Node("imu_node", options)
 {
   retry_ = 0;
   running_ = false;
@@ -32,7 +32,7 @@ ImuNode::ImuNode(const rclcpp::NodeOptions& options) : Node("imu_node", options)
   }
 }
 
-ImuNode::~ImuNode()
+ImuComponent::~ImuComponent()
 {
   RCLCPP_INFO(this->get_logger(), "stopping...");
   running_ = false;
@@ -43,12 +43,12 @@ ImuNode::~ImuNode()
   sensor_client_.DisconnectServer();
 }
 
-bool ImuNode::init()
+bool ImuComponent::init()
 {
   if (!sensor_client_.CreateConnection()) {
     RCLCPP_ERROR(this->get_logger(), "imu client connect failed.");
     timer_ = this->create_wall_timer(std::chrono::seconds(RETRY_INTERVAL),
-                                     std::bind(&ImuNode::retry_connection, this));
+                                     std::bind(&ImuComponent::retry_connection, this));
     return false;
   }
 
@@ -56,7 +56,7 @@ bool ImuNode::init()
   return true;
 }
 
-void ImuNode::connect_success()
+void ImuComponent::connect_success()
 {
   RCLCPP_INFO(this->get_logger(), "imu client connect success");
   running_ = true;
@@ -65,10 +65,11 @@ void ImuNode::connect_success()
   pub_options.use_intra_process_comm = rclcpp::IntraProcessSetting::Enable;
 
   publisher_ = this->create_publisher<TOPIC_TYPE>(TOPIC_NAME, 30, pub_options);
-  thread_publish_msg_ = std::make_shared<std::thread>(std::mem_fn(&ImuNode::publish_msg), this);
+  thread_publish_msg_ =
+      std::make_shared<std::thread>(std::mem_fn(&ImuComponent::publish_msg), this);
 }
 
-void ImuNode::retry_connection()
+void ImuComponent::retry_connection()
 {
   RCLCPP_INFO(this->get_logger(), "retry to connect");
   bool success = sensor_client_.CreateConnection();
@@ -88,13 +89,13 @@ void ImuNode::retry_connection()
   }
 }
 
-void ImuNode::publish_msg()
+void ImuComponent::publish_msg()
 {
   int32_t pack_num = 0;
   int i = 0;
   sensors_event_t* accel_ptr;
   sensors_event_t* gyro_ptr;
-  qti::ros::QtiImu container;
+  qrb::ros::ImuTypeAdapter container;
   long time_nanosec;
   long long latency_sum = 0;
 
@@ -104,18 +105,24 @@ void ImuNode::publish_msg()
     if (!sensor_client_.GetImuData(&accel_ptr, &gyro_ptr, &pack_num)) {
       RCLCPP_DEBUG(this->get_logger(), "get imu data failed");
       if (!debug_) {
-        RCLCPP_INFO(this->get_logger(), "thread will sleep 2 ms");
+        RCLCPP_DEBUG(this->get_logger(), "thread will sleep 2 ms");
         std::this_thread::sleep_for(std::chrono::microseconds(2000));
       }
       continue;
     }
     for (i = 0; i < pack_num; i++) {
-      container = QtiImu(*accel_ptr, *gyro_ptr);
+      container = ImuTypeAdapter(*accel_ptr, *gyro_ptr);
       if (debug_) {
         time_nanosec = (get_clock()->now()).nanoseconds();
-        latency_sum += time_nanosec - accel_ptr->timestamp;
+        RCLCPP_INFO(this->get_logger(), "accel: %lld ns, gyro: %ld ns", accel_ptr->timestamp,
+                    gyro_ptr->timestamp);
+        if (accel_ptr->timestamp > gyro_ptr->timestamp) {
+          latency_sum += time_nanosec - accel_ptr->timestamp;
+        } else {
+          latency_sum += time_nanosec - gyro_ptr->timestamp;
+        }
       }
-      container.sensor_ptr[0].timestamp = (get_clock()->now()).nanoseconds();
+      container.header.stamp = get_clock()->now();
       publisher_->publish(container);
       accel_ptr += 1;
       gyro_ptr += 1;
@@ -127,8 +134,8 @@ void ImuNode::publish_msg()
   }
 }
 }  // namespace ros
-}  // namespace qti
+}  // namespace qrb
 
 #include "rclcpp_components/register_node_macro.hpp"
 
-RCLCPP_COMPONENTS_REGISTER_NODE(qti::ros::ImuNode)
+RCLCPP_COMPONENTS_REGISTER_NODE(qrb::ros::ImuComponent)

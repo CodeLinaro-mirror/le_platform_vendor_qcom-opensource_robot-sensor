@@ -7,18 +7,12 @@
   <maintainer email="quic_zhanlin@quicinc.com">Zhanye Lin</maintainer>
   <license>BSD-3-Clause-Clear</license>
 
-  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_auto</buildtool_depend>
 
-  <build_depend>rclcpp</build_depend>
-  <build_depend>sensor_msgs</build_depend>
-  <build_depend>rclcpp_components</build_depend>
-  <build_depend>rcutils</build_depend>
-  <build_depend>negotiated</build_depend>
-
-  <exec_depend>rcutils</exec_depend>
-  <exec_depend>rclcpp</exec_depend>
-  <exec_depend>sensor_msgs</exec_depend>
-  <exec_depend>rclcpp_components</exec_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>rclcpp_components</depend>
+  <depend>rcutils</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

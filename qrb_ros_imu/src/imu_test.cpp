@@ -10,40 +10,41 @@
 
 #include "qrb_ros_imu/imu_type_adapter.hpp"
 
-namespace qti
+namespace qrb
 {
 namespace ros
 {
-class IMUListener : public rclcpp::Node
+class ImuListener : public rclcpp::Node
 {
 public:
-  explicit IMUListener(const rclcpp::NodeOptions& options) : Node("imu_test", options)
+  explicit ImuListener(const rclcpp::NodeOptions& options) : Node("imu_test", options)
   {
-    auto callback = [this](const qti::ros::QtiImu& container) {
-      RCLCPP_INFO(this->get_logger(), "receive imu data time: %ld",
-                  container.sensor_ptr[0].timestamp);
+    auto callback = [this](const qrb::ros::ImuTypeAdapter& container) {
+      long time_nanosec = (get_clock()->now()).nanoseconds();
+      long receive_nanosec =
+          container.header.stamp.sec * 1000000000LL + container.header.stamp.nanosec;
+      RCLCPP_INFO(this->get_logger(), "receive imu data time: %ld", receive_nanosec);
       RCLCPP_INFO(this->get_logger(), "imu accel data x: %f, y: %f, z:%f",
                   container.sensor_ptr[0].acceleration.x, container.sensor_ptr[0].acceleration.y,
                   container.sensor_ptr[0].acceleration.z);
       RCLCPP_INFO(this->get_logger(), "imu gyro data x: %f, y: %f, z:%f",
                   container.sensor_ptr[1].gyro.x, container.sensor_ptr[1].gyro.y,
                   container.sensor_ptr[1].gyro.z);
-      long time_nanosec = (get_clock()->now()).nanoseconds();
       RCLCPP_INFO(this->get_logger(), "receive imu data latency: %ld ns",
-                  time_nanosec - container.sensor_ptr[0].timestamp);
+                  time_nanosec - receive_nanosec);
     };
     RCLCPP_INFO(this->get_logger(), "Subscribing to topic: imu");
     rclcpp::SubscriptionOptions sub_options;
     sub_options.use_intra_process_comm = rclcpp::IntraProcessSetting::Enable;
 
-    sub_ = create_subscription<qti::ros::QtiImu>("imu", 40, callback, sub_options);
+    sub_ = create_subscription<qrb::ros::ImuTypeAdapter>("imu", 40, callback, sub_options);
   }
 
 private:
-  rclcpp::Subscription<qti::ros::QtiImu>::SharedPtr sub_;
+  rclcpp::Subscription<qrb::ros::ImuTypeAdapter>::SharedPtr sub_;
 };
 }  // namespace ros
-}  // namespace qti
+}  // namespace qrb
 
 int main(int argc, char* argv[])
 {
@@ -52,7 +53,7 @@ int main(int argc, char* argv[])
   rclcpp::executors::SingleThreadedExecutor exec;
   rclcpp::NodeOptions options;
 
-  auto test_node = std::make_shared<qti::ros::IMUListener>(options);
+  auto test_node = std::make_shared<qrb::ros::ImuListener>(options);
   exec.add_node(test_node);
   exec.spin();
 
@@ -62,4 +63,4 @@ int main(int argc, char* argv[])
 
 #include "rclcpp_components/register_node_macro.hpp"
 
-RCLCPP_COMPONENTS_REGISTER_NODE(qti::ros::IMUListener)
+RCLCPP_COMPONENTS_REGISTER_NODE(qrb::ros::ImuListener)

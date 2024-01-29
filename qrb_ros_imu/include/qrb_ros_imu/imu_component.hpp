@@ -2,8 +2,8 @@
  * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
-#ifndef _IMU_NODE_COMPONENT_H
-#define _IMU_NODE_COMPONENT_H
+#ifndef QRB_ROS_IMU__IMU_COMPONENT_HPP_
+#define QRB_ROS_IMU__IMU_COMPONENT_HPP_
 
 #include <qrb_ros_imu/imu_type_adapter.hpp>
 #include <sensor_msgs/msg/imu.hpp>
@@ -13,20 +13,20 @@
 #include "sensor_client.h"
 
 #define TOPIC_NAME "imu"
-#define TOPIC_TYPE qti::ros::QtiImu
+#define TOPIC_TYPE qrb::ros::ImuTypeAdapter
 #define RETRY_MAX 30
 #define RETRY_INTERVAL 2  // 2s
 
-namespace qti
+namespace qrb
 {
 namespace ros
 {
-class ImuNode : public rclcpp::Node
+class ImuComponent : public rclcpp::Node
 {
 public:
   bool is_working;
-  explicit ImuNode(const rclcpp::NodeOptions& options);
-  ~ImuNode();
+  explicit ImuComponent(const rclcpp::NodeOptions& options);
+  ~ImuComponent();
 
 private:
   bool init();
@@ -43,6 +43,6 @@ private:
 };
 
 }  // namespace ros
-}  // namespace qti
+}  // namespace qrb
 
 #endif

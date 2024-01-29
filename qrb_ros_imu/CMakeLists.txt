@@ -19,70 +19,44 @@ endif()
 
 include_directories (./include)
 
-find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(sensor_msgs REQUIRED)
-find_package(rclcpp_components REQUIRED)
+find_package(ament_cmake_auto REQUIRED)
+ament_auto_find_build_dependencies()
 
-add_executable(imu-ros2node src/imu_node.cpp)
-add_executable(imu-ros2test src/imu_test.cpp)
 
-add_library(imu_component SHARED
-  src/imu_node_component.cpp
-  src/imu_type_adapter.cpp)
-
-add_library(imu_test_component SHARED
-  src/imu_test.cpp)
-
-rclcpp_components_register_nodes(imu_component "qti::ros::ImuNode")
-rclcpp_components_register_nodes(imu_test_component "qti::ros::IMUListener")
-
-ament_target_dependencies(imu-ros2node
-  rclcpp
+ament_auto_add_library(${PROJECT_NAME} SHARED
+  src/imu_component.cpp
+  src/imu_type_adapter.cpp
 )
 
-target_link_libraries(imu-ros2node
-  imu_component
+ament_auto_add_library(${PROJECT_NAME}_test SHARED
+  src/imu_test.cpp
+  src/imu_type_adapter.cpp
 )
 
-target_link_libraries(imu-ros2test
-  imu_component
+ament_auto_add_executable(imu_node
+  src/imu_node.cpp
 )
 
-target_link_libraries(imu_test_component
-  imu_component
+ament_auto_add_executable(imu_test
+  src/imu_test.cpp
+  src/imu_type_adapter.cpp
 )
 
-ament_target_dependencies(imu_test_component
-  rclcpp
-  rclcpp_components
-  sensor_msgs
+rclcpp_components_register_nodes(${PROJECT_NAME}
+  PLUGIN "qrb::ros::ImuComponent"
 )
 
-target_link_libraries(imu_component
+rclcpp_components_register_nodes(${PROJECT_NAME}_test
+  PLUGIN "qrb::ros::ImuListener"
+)
+
+target_link_libraries(${PROJECT_NAME}
   sensor_client
 )
 
-ament_target_dependencies(imu_component
-  rclcpp
-  rclcpp_components
-  sensor_msgs
+target_link_libraries(imu_node
+  ${PROJECT_NAME}
 )
 
-install(TARGETS
-  imu_component
-  imu_test_component
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
-  RUNTIME DESTINATION bin
-)
 
-install(TARGETS imu-ros2node
-  RUNTIME DESTINATION lib/${PROJECT_NAME}
-)
-
-install(TARGETS imu-ros2test
-  RUNTIME DESTINATION lib/${PROJECT_NAME}
-)
-
-ament_package()
+ament_auto_package()
