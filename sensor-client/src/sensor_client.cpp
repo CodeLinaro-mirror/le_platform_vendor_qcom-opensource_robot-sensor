@@ -102,7 +102,8 @@ bool SensorClient::CreateConnection()
 
     int ret = connect(_client_fd, (struct sockaddr *)&server_addr, sizeof(server_addr));
     if (ret < 0) {
-        std::cout << "sensor client: connect socket " << SOCKET_PATH << " failed" << std::endl;
+        std::cout << "please check if the sensor service 's config is right." << std::endl;
+        std::cout << "or please check if the sensor service is running." << std::endl;
         return false;
     }
     int msg[2] = {-1, -1};
