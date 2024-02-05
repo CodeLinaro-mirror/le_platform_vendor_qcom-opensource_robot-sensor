@@ -2,50 +2,39 @@
  * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
-#ifndef _IMU_TYPE_ADAPTER
-#define _IMU_TYPE_ADAPTER
+#ifndef QRB_ROS_IMU__IMU_TYPE_ADAPTER_HPP_
+#define QRB_ROS_IMU__IMU_TYPE_ADAPTER_HPP_
 
-#include "sensor_client.h"
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 
-namespace qti
+#include "sensor_client.h"
+
+namespace qrb
 {
 namespace ros
 {
-class QtiImu
+class ImuTypeAdapter
 {
 public:
-  QtiImu& operator=(const QtiImu& other)
-  {
-    if (this != &other) {
-      memcpy(sensor_ptr, other.sensor_ptr, sizeof(sensors_event_t) * 2);
-    }
-    return *this;
-  }
+  explicit ImuTypeAdapter(const sensor_msgs::msg::Imu& sensor_msgs_imu);
 
-  explicit QtiImu(std::unique_ptr<sensor_msgs::msg::Imu> shared_sensor_msgs_imu);
+  ImuTypeAdapter(const sensors_event_t& accel_event, const sensors_event_t& gyro_event);
 
-  explicit QtiImu(std::shared_ptr<sensor_msgs::msg::Imu> shared_sensor_msgs_imu);
-
-  explicit QtiImu(const sensor_msgs::msg::Imu& sensor_msgs_imu);
-
-  QtiImu(const sensors_event_t& accel_event, const sensors_event_t& gyro_event);
-
-  QtiImu(){};
+  ImuTypeAdapter(){};
 
   std_msgs::msg::Header header;
   sensors_event_t sensor_ptr[2];
 };
 }  // namespace ros
-}  // namespace qti
+}  // namespace qrb
 
 template <>
-struct rclcpp::TypeAdapter<qti::ros::QtiImu, sensor_msgs::msg::Imu>
+struct rclcpp::TypeAdapter<qrb::ros::ImuTypeAdapter, sensor_msgs::msg::Imu>
 {
   using is_specialized = std::true_type;
-  using custom_type = qti::ros::QtiImu;
+  using custom_type = qrb::ros::ImuTypeAdapter;
   using ros_message_type = sensor_msgs::msg::Imu;
 
   static void convert_to_ros_message(const custom_type& source, ros_message_type& destination)
@@ -61,9 +50,9 @@ struct rclcpp::TypeAdapter<qti::ros::QtiImu, sensor_msgs::msg::Imu>
 
   static void convert_to_custom(const ros_message_type& source, custom_type& destination)
   {
-    destination = qti::ros::QtiImu(source);
+    destination = qrb::ros::ImuTypeAdapter(source);
   }
 };
 
-RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(qti::ros::QtiImu, sensor_msgs::msg::Imu);
+RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(qrb::ros::ImuTypeAdapter, sensor_msgs::msg::Imu);
 #endif
