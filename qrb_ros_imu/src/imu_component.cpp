@@ -114,8 +114,6 @@ void ImuComponent::publish_msg()
       container = ImuTypeAdapter(*accel_ptr, *gyro_ptr);
       if (debug_) {
         time_nanosec = (get_clock()->now()).nanoseconds();
-        RCLCPP_INFO(this->get_logger(), "accel: %lld ns, gyro: %ld ns", accel_ptr->timestamp,
-                    gyro_ptr->timestamp);
         if (accel_ptr->timestamp > gyro_ptr->timestamp) {
           latency_sum += time_nanosec - accel_ptr->timestamp;
         } else {
