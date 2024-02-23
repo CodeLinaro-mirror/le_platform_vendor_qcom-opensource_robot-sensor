@@ -95,7 +95,7 @@ void ImuComponent::publish_msg()
   int i = 0;
   sensors_event_t* accel_ptr;
   sensors_event_t* gyro_ptr;
-  qrb::ros::ImuTypeAdapter container;
+  std::unique_ptr<qrb::ros::ImuTypeAdapter> container;
   long time_nanosec;
   long long latency_sum = 0;
 
@@ -111,7 +111,7 @@ void ImuComponent::publish_msg()
       continue;
     }
     for (i = 0; i < pack_num; i++) {
-      container = ImuTypeAdapter(*accel_ptr, *gyro_ptr);
+      container = std::make_unique<qrb::ros::ImuTypeAdapter>(*accel_ptr, *gyro_ptr);
       if (debug_) {
         time_nanosec = (get_clock()->now()).nanoseconds();
         if (accel_ptr->timestamp > gyro_ptr->timestamp) {
@@ -119,9 +119,9 @@ void ImuComponent::publish_msg()
         } else {
           latency_sum += time_nanosec - gyro_ptr->timestamp;
         }
+        container->header.stamp = get_clock()->now();
       }
-      container.header.stamp = get_clock()->now();
-      publisher_->publish(container);
+      publisher_->publish(std::move(container));
       accel_ptr += 1;
       gyro_ptr += 1;
     }
