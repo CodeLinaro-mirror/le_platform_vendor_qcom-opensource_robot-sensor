@@ -5,16 +5,16 @@ project(qrb_ros_imu
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
-  set(CMAKE_C_STANDARD 99)
+    set(CMAKE_C_STANDARD 99)
 endif()
 
 # Default to C++14
 if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 14)
+    set(CMAKE_CXX_STANDARD 14)
 endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+    add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
 include_directories (./include)
@@ -24,39 +24,53 @@ ament_auto_find_build_dependencies()
 
 
 ament_auto_add_library(${PROJECT_NAME} SHARED
-  src/imu_component.cpp
-  src/imu_type_adapter.cpp
-)
+    src/imu_component.cpp
+    src/imu_type_adapter.cpp
+    )
 
 ament_auto_add_library(${PROJECT_NAME}_test SHARED
-  src/imu_test.cpp
-  src/imu_type_adapter.cpp
-)
+    src/imu_test.cpp
+    src/imu_type_adapter.cpp
+    )
 
 ament_auto_add_executable(imu_node
-  src/imu_node.cpp
-)
+    src/imu_node.cpp
+    )
 
 ament_auto_add_executable(imu_test
-  src/imu_test.cpp
-  src/imu_type_adapter.cpp
-)
+    src/imu_test.cpp
+    src/imu_type_adapter.cpp
+    )
 
 rclcpp_components_register_nodes(${PROJECT_NAME}
-  PLUGIN "qrb::ros::ImuComponent"
-)
+    PLUGIN "qrb::ros::ImuComponent"
+    )
 
 rclcpp_components_register_nodes(${PROJECT_NAME}_test
-  PLUGIN "qrb::ros::ImuListener"
-)
+    PLUGIN "qrb::ros::ImuListener"
+    )
 
 target_link_libraries(${PROJECT_NAME}
-  sensor_client
-)
+    sensor_client
+    )
 
 target_link_libraries(imu_node
-  ${PROJECT_NAME}
-)
+    ${PROJECT_NAME}
+    )
 
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+
+  set(TESTFILES
+      test/src/main.cpp
+      test/src/test.cpp
+      )
+
+  find_package(ament_cmake_gtest REQUIRED)
+
+  ament_auto_add_gtest(${PROJECT_NAME}_test ${TESTFILES})
+
+endif()
 
 ament_auto_package()
