@@ -149,7 +149,7 @@ public:
     void DisconnectServer();
     int ReadMsg(char* buffer, int len);
 private:
-    int _client_fd;
+    int _client_fd {0};
 };
 
 #endif  // _IMU_CLIENT_H_
