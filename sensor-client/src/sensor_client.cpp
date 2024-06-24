@@ -89,7 +89,6 @@ int get_sensors_ptr(int client_fd) {
 
 bool SensorClient::CreateConnection()
 {
-    if (_client_fd) close(_client_fd);
     _client_fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (_client_fd < 0) {
         std::cout << "sensor client: create socket failed" << std::endl;
@@ -104,6 +103,8 @@ bool SensorClient::CreateConnection()
     if (ret < 0) {
         std::cout << "please check if the sensor service 's config is right." << std::endl;
         std::cout << "or please check if the sensor service is running." << std::endl;
+        close(_client_fd);
+        _client_fd = 0;
         return false;
     }
     int msg[2] = {-1, -1};
@@ -118,6 +119,7 @@ bool SensorClient::CreateConnection()
     ret = get_sensors_ptr(_client_fd);
     if (ret < 0) {
         std::cout << "sensor client: get_sensors_ptr failed " << std::endl;
+        DisconnectServer();
         return false;
     }
     return true;
@@ -238,6 +240,7 @@ void SensorClient::DisconnectServer()
 {
     end_connect(_client_fd);
     shutdown(_client_fd, SHUT_RDWR);
+    _client_fd = 0;
 }
 
 int SensorClient::ReadMsg(char* buffer, int len)
