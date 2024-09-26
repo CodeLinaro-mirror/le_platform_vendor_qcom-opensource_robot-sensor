@@ -15,8 +15,6 @@
 #include <vector>
 #include <iostream>
 #include <thread>
-#include "rpcmem.h"
-#include "remote.h"
 #include "./inc/sns_direct_channel_buffer.h"
 #include <cmath>
 #include "./inc/sensor_client.h"
