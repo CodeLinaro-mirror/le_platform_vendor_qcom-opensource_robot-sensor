@@ -20,8 +20,10 @@ endif()
 include_directories (./include)
 
 find_package(ament_cmake_auto REQUIRED)
+find_package(PkgConfig REQUIRED)
 ament_auto_find_build_dependencies()
 
+pkg_check_modules(SENSOR_CLIENT REQUIRED sensor-client)
 
 ament_auto_add_library(${PROJECT_NAME} SHARED
     src/imu_component.cpp
@@ -51,7 +53,7 @@ rclcpp_components_register_nodes(${PROJECT_NAME}_test
     )
 
 target_link_libraries(${PROJECT_NAME}
-    sensor_client
+    ${SENSOR_CLIENT_LIBRARIES}
     )
 
 target_link_libraries(imu_node
